@@ -1,0 +1,582 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1DE-1DF, U+1FA-1FB,
+    U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09,
+    U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD,
+    U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF;
+}
+
+/*
+ * EstimaMus tiene tema claro (por defecto) y tema oscuro mediante la clase
+ * `.dark` en `<html>`. Los componentes de shadcn usan la variante `dark:`.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-display);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Tokens propios de EstimaMus */
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-parchment: var(--parchment);
+  --color-parchment-light: var(--parchment-light);
+  --color-cream: var(--cream);
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-gold-light: var(--gold-light);
+  --color-gold-pale: var(--gold-pale);
+  --color-suit-main: var(--suit-main);
+  --color-suit-light: var(--suit-light);
+  --color-suit-bg: var(--suit-bg);
+  --color-suit-bg-dark: var(--suit-bg-dark);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-warning-ink: var(--warning-ink);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Identidad: tinta, pergamino y oro */
+  --ink: #2a1a13;
+  --ink-soft: #4a3022;
+  --parchment: #f3e4c4;
+  --parchment-light: #f8eed6;
+  --cream: #f7eed7;
+  --gold: #d9a441;
+  --gold-dark: #96651f;
+  --gold-light: #f4d488;
+  --gold-pale: #f8e6b6;
+
+  /* Estado y overlays */
+  --success: #4f7038;
+  --success-soft: #dff0dc;
+  --success-ink: #1d4226;
+  --warning-ink: #5b3c0d;
+  --overlay: rgb(0 0 0 / 0.45);
+
+  /* Textura de pergamino (tema claro) */
+  --texture-glow-1: rgb(255 250 236 / 0.7);
+  --texture-glow-2: rgb(217 164 65 / 0.2);
+  --texture-vignette: rgb(150 101 31 / 0.18);
+  --texture-fiber-v: rgb(74 48 34 / 0.035);
+  --texture-fiber-h: rgb(74 48 34 / 0.028);
+  --texture-speck-1: rgb(74 48 34 / 0.05);
+  --texture-speck-2: rgb(150 101 31 / 0.06);
+
+  /* Tokens de shadcn mapeados a la paleta (contraste AA sobre pergamino) */
+  --background: var(--parchment);
+  --foreground: var(--ink);
+  --card: var(--parchment-light);
+  --card-foreground: var(--ink);
+  --popover: var(--parchment-light);
+  --popover-foreground: var(--ink);
+  --primary: var(--gold-dark);
+  --primary-foreground: #fffaf0;
+  --primary-hover: #7c5318;
+  --secondary: var(--gold-pale);
+  --secondary-foreground: var(--ink);
+  --muted: #ead9b6;
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--gold-light);
+  --accent-foreground: var(--ink);
+  --destructive: #a8232a;
+  --destructive-strong: #7f181d;
+  --border: #a37b3f;
+  --input: #96651f;
+  --ring: var(--gold-dark);
+  --chart-1: var(--gold-dark);
+  --chart-2: #a8232a;
+  --chart-3: #a3264a;
+  --chart-4: #223f74;
+  --chart-5: #4f7038;
+  --radius: 0.75rem;
+  --sidebar: var(--parchment-light);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--gold-dark);
+  --sidebar-primary-foreground: #fffaf0;
+  --sidebar-accent: var(--gold-light);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: #a37b3f;
+  --sidebar-ring: var(--gold-dark);
+
+  /* Tipografía única sans serif (con acentos españoles y fallbacks del sistema) */
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+
+  /* Palo por defecto de sala y mesa: oros */
+  --suit-main: #a8232a;
+  --suit-light: #d45448;
+  --suit-bg: #7b1b1f;
+  --suit-bg-dark: #551216;
+
+  /* Vista simplificada de cartas */
+  --card-face-bg: #fbf3df;
+  --card-face-fg: #2a1a13;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Identidad oscura: azul noche/pizarra, texto claro y acentos azul acero */
+  --ink: #eaf2fa;
+  --ink-soft: #a8bccf;
+  --parchment: #0c141d;
+  --parchment-light: #121d29;
+  --cream: #f7eed7;
+  --gold: #82b4e6;
+  --gold-dark: #68a5e1;
+  --gold-light: #b4d4f2;
+  --gold-pale: #1d3249;
+
+  --success: #8fbf72;
+  --success-soft: #203222;
+  --success-ink: #cde8b8;
+  --warning-ink: #e6c77a;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --texture-glow-1: rgb(112 160 214 / 0.14);
+  --texture-glow-2: rgb(79 155 224 / 0.1);
+  --texture-vignette: rgb(0 0 0 / 0.45);
+  --texture-fiber-v: rgb(200 222 245 / 0.022);
+  --texture-fiber-h: rgb(200 222 245 / 0.016);
+  --texture-speck-1: rgb(200 222 245 / 0.04);
+  --texture-speck-2: rgb(126 176 228 / 0.05);
+
+  --background: var(--parchment);
+  --foreground: var(--ink);
+  --card: #172534;
+  --card-foreground: var(--ink);
+  --popover: #1b2b3d;
+  --popover-foreground: var(--ink);
+  --primary: #4f9be0;
+  --primary-foreground: #06121d;
+  --primary-hover: #6cb0ec;
+  --secondary: var(--gold-pale);
+  --secondary-foreground: var(--ink);
+  --muted: #203245;
+  --muted-foreground: var(--ink-soft);
+  --accent: #283d52;
+  --accent-foreground: var(--ink);
+  --destructive: #f08a8a;
+  --destructive-strong: #ffb0b0;
+  --border: #334b63;
+  --input: #45617d;
+  --ring: var(--gold);
+  --chart-1: var(--gold);
+  --chart-2: #f08a8a;
+  --chart-3: #d97b9a;
+  --chart-4: #7ea0d8;
+  --chart-5: #8fbf72;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --card-face-bg: #1b2d41;
+  --card-face-fg: #f1f7fc;
+}
+
+/*
+ * Fondo de pergamino con textura sutil hecha solo con gradientes CSS:
+ * luz cálida arriba, viñeta dorada, fibras verticales/horizontales y grano fino.
+ * Los colores salen de tokens para adaptarse al tema oscuro.
+ */
+@utility bg-parchment-texture {
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(120% 80% at 12% -5%, var(--texture-glow-1) 0%, transparent 55%),
+    radial-gradient(90% 70% at 96% 4%, var(--texture-glow-2) 0%, transparent 58%),
+    radial-gradient(120% 90% at 50% 112%, var(--texture-vignette) 0%, transparent 62%),
+    repeating-linear-gradient(
+      0deg,
+      var(--texture-fiber-v) 0,
+      var(--texture-fiber-v) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--texture-fiber-h) 0,
+      var(--texture-fiber-h) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    radial-gradient(circle at 24% 34%, var(--texture-speck-1) 0 0.6px, transparent 1px),
+    radial-gradient(circle at 76% 68%, var(--texture-speck-2) 0 0.6px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 4px,
+    7px 100%,
+    29px 31px,
+    37px 41px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-parchment-texture font-sans text-foreground antialiased;
+    min-height: 100vh;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--gold-light);
+    color: var(--ink);
+  }
+
+  .dark ::selection {
+    background-color: var(--gold-dark);
+    color: var(--primary-foreground);
+  }
+
+  /* Foco visible coherente para cualquier elemento interactivo. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /*
+   * Mesa de juego de una sala. Usa las variables --suit-* del contenedor
+   * (oro por defecto en :root): degradado del palo, patrón tenue en rombos y
+   * doble borde dorado (borde exterior + filete interior con hueco oscuro).
+   */
+  .suit-table {
+    position: relative;
+    isolation: isolate;
+    color: var(--cream);
+    border: 2px solid var(--gold);
+    border-radius: calc(var(--radius) * 2);
+    background-color: var(--suit-bg);
+    background-image:
+      radial-gradient(
+        ellipse 72% 56% at 50% 42%,
+        color-mix(in srgb, var(--suit-main) 72%, transparent) 0%,
+        transparent 72%
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgb(255 255 255 / 0.045) 0,
+        rgb(255 255 255 / 0.045) 1px,
+        transparent 1px,
+        transparent 16px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        rgb(0 0 0 / 0.1) 0,
+        rgb(0 0 0 / 0.1) 1px,
+        transparent 1px,
+        transparent 16px
+      ),
+      linear-gradient(160deg, var(--suit-main) 0%, var(--suit-bg) 46%, var(--suit-bg-dark) 100%);
+    box-shadow:
+      inset 0 0 0 4px var(--suit-bg-dark),
+      inset 0 0 0 6px color-mix(in srgb, var(--gold) 88%, transparent),
+      inset 0 0 48px rgb(0 0 0 / 0.35),
+      0 24px 48px -28px rgb(0 0 0 / 0.6);
+  }
+
+  /* Clase de foco visible reutilizable (oro oscuro + halo dorado tenue). */
+  .focus-ring {
+    outline: none;
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 35%, transparent);
+  }
+
+  /*
+   * Volteo sobrio de carta reutilizable.
+   * Estructura:
+   *   <div class="card-flip" data-revealed="true">
+   *     <div class="card-flip-inner">
+   *       <div class="card-flip-face card-flip-face--back">dorso</div>
+   *       <div class="card-flip-face card-flip-face--front">cara</div>
+   *     </div>
+   *   </div>
+   * `.card-flip--instant` desactiva la transición de forma explícita.
+   */
+  .card-flip {
+    perspective: 1200px;
+  }
+
+  .card-flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+  }
+
+  .card-flip[data-revealed="true"] .card-flip-inner,
+  .card-flip--flipped .card-flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .card-flip-face--back {
+    transform: rotateY(0deg);
+  }
+
+  .card-flip-face--front {
+    transform: rotateY(180deg);
+  }
+
+  .card-flip--instant .card-flip-inner {
+    transition: none;
+    will-change: auto;
+  }
+
+  /*
+   * Abanico de cartas de la portada. Cada carta posiciona y rota con variables
+   * calculadas en el componente; el tamaño y el paso se adaptan al ancho.
+   */
+  .landing-fan {
+    --fan-step: 1.55rem;
+    --fan-card-width: 4.75rem;
+    --fan-card-height: calc(var(--fan-card-width) * 1.5);
+    --fan-arc: 0.09rem;
+    --fan-drop: calc(4 * var(--fan-arc));
+    --fan-reserve: calc(var(--fan-drop) + 0.15rem);
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 19rem;
+    height: calc(var(--fan-card-height) + var(--fan-reserve));
+    margin-inline: auto;
+  }
+
+  .landing-fan-card {
+    position: absolute;
+    bottom: var(--fan-reserve);
+    left: 50%;
+    width: var(--fan-card-width);
+    transform-origin: 50% 125%;
+    transform:
+      translateX(calc(-50% + var(--fan-offset) * var(--fan-step)))
+      translateY(calc(var(--fan-depth) * var(--fan-arc)))
+      rotate(var(--fan-rot));
+  }
+
+  @media (min-width: 640px) {
+    .landing-fan {
+      --fan-step: 2.55rem;
+      --fan-card-width: 7rem;
+      --fan-arc: 0.15rem;
+      max-width: 32rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .landing-fan {
+      --fan-step: 2.9rem;
+      --fan-card-width: 7.75rem;
+      --fan-arc: 0.18rem;
+      max-width: 34rem;
+    }
+  }
+
+  .landing-fan-frame {
+    width: 100%;
+  }
+
+}
+
+@layer components {
+  /* Carta de la vista simplificada: etiqueta grande o icono, sin imágenes. */
+  .game-card--simple {
+    container-type: inline-size;
+    border: 1.5px solid color-mix(in srgb, var(--suit-main) 55%, var(--gold));
+    border-radius: 4px;
+    background-color: var(--card-face-bg);
+    background-image:
+      radial-gradient(
+        115% 80% at 50% 0%,
+        color-mix(in srgb, var(--suit-light) 16%, transparent) 0%,
+        transparent 62%
+      ),
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--card-face-bg) 86%, var(--gold-pale)) 0%,
+        var(--card-face-bg) 58%
+      );
+    color: var(--card-face-fg);
+  }
+
+  .dark .game-card--simple {
+    border-color: var(--gold-dark);
+    background-image:
+      radial-gradient(
+        115% 80% at 50% 0%,
+        color-mix(in srgb, var(--gold) 12%, transparent) 0%,
+        transparent 62%
+      ),
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--card-face-bg) 86%, var(--gold-pale)) 0%,
+        var(--card-face-bg) 58%
+      );
+  }
+
+  .game-card__label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.5rem, 48cqw, 3.5rem);
+  }
+
+  .game-card__label--medium {
+    font-size: clamp(1.2rem, 38cqw, 2.75rem);
+  }
+
+  .game-card__label--long {
+    font-size: clamp(1rem, 27cqw, 2rem);
+    letter-spacing: -0.05em;
+  }
+
+  .game-card__icon {
+    width: 42%;
+    height: auto;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    color: color-mix(in srgb, var(--suit-main) 45%, var(--card-face-fg));
+  }
+
+  /* Volteo sobrio de la cara de una carta revelada en la mesa. */
+  .card-reveal {
+    animation: card-reveal 400ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    backface-visibility: hidden;
+  }
+
+  @keyframes card-reveal {
+    from {
+      opacity: 0.35;
+      transform: perspective(700px) rotateY(90deg);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(700px) rotateY(0deg);
+    }
+  }
+}
+
+/* Movimiento reducido: sin volteos animados ni transiciones no esenciales. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-flip-inner,
+  .card-flip--instant .card-flip-inner {
+    transition: none !important;
+    will-change: auto;
+  }
+
+  .card-reveal {
+    animation: none !important;
+  }
+}

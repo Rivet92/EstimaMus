@@ -1,0 +1,3 @@
+# Dependencias de generar_cartas.py (requiere además rsvg-convert de librsvg, p. ej. librsvg2-bin en Debian/Ubuntu)
+Pillow==13.0.0
+numpy==2.6.0

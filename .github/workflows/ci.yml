@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare local Supabase config
+        run: cp supabase/config.example.toml supabase/config.toml
+
+      - name: Start Supabase local
+        run: npm run db:start
+
+      - name: Reset database and run pgTAP tests
+        run: |
+          npm run db:reset
+          npm run db:test
+
+      - name: Check generated database types
+        run: npm run db:types -- --check
+
+      - name: Stop Supabase local
+        if: always()
+        run: npm run db:purge
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Prepare local Supabase config
+        run: cp supabase/config.example.toml supabase/config.toml
+
+      - name: Start Supabase local
+        run: npm run db:start
+
+      - name: Reset database
+        run: npm run db:reset
+
+      - name: Build app against local Supabase
+        run: |
+          eval "$(npm run --silent db:env)"
+          VITE_SUPABASE_URL="$API_URL" \
+          VITE_SUPABASE_ANON_KEY="$ANON_KEY" \
+          VITE_LEGAL_ENTITY_TYPE=individual \
+          VITE_LEGAL_NAME="Nombre de ejemplo" \
+          VITE_LEGAL_EMAIL=privacidad@example.com \
+          VITE_LEGAL_LAST_UPDATED=2026-12-29 \
+          VITE_LEGAL_TERMS_VERSION=2026-12-29.1 \
+          npm run build
+
+      - name: Run Playwright E2E
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+      - name: Stop Supabase local
+        if: always()
+        run: npm run db:purge
