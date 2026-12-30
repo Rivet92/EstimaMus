@@ -5,6 +5,7 @@ import {
   CARD_IMAGE_HEIGHT,
   CARD_IMAGE_WIDTH,
   getCardPath,
+  getCardSrcSet,
   getDeckCardAlt,
   getSuitCssVariables,
   type Suit,
@@ -24,6 +25,8 @@ export interface GameCardProps {
   loading?: 'eager' | 'lazy'
   decoding?: 'async' | 'sync' | 'auto'
   draggable?: boolean
+  /** Tamaño mostrado de la carta para elegir la variante responsiva; si se omite, usa 480w. */
+  sizes?: string
   /** Fuerza el arte ilustrado aunque la preferencia global sea simplificada. */
   forceIllustrated?: boolean
 }
@@ -40,6 +43,7 @@ export function GameCard({
   loading = 'lazy',
   decoding = 'async',
   draggable,
+  sizes,
   forceIllustrated = false,
 }: GameCardProps) {
   const { cardStyle } = useAppearance()
@@ -49,6 +53,8 @@ export function GameCard({
     return (
       <img
         src={getCardPath(suit, value)}
+        srcSet={sizes ? getCardSrcSet(suit, value) : undefined}
+        sizes={sizes}
         alt={decorative ? '' : accessibleAlt}
         aria-hidden={decorative ? true : undefined}
         width={CARD_IMAGE_WIDTH}

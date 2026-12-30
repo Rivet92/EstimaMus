@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import indexHtml from '../../index.html?raw'
 import headersFile from '../../public/_headers?raw'
 import vercelRaw from '../../vercel.json?raw'
 
@@ -31,6 +32,32 @@ function getVercelValue(name: string): string | null {
   return allHeaders.find((header) => header.key.toLowerCase() === name.toLowerCase())?.value ?? null
 }
 
+function getVercelValueForSource(source: string, name: string): string | null {
+  const block = vercel.headers.find((entry) => entry.source === source)
+  return (
+    block?.headers.find((header) => header.key.toLowerCase() === name.toLowerCase())?.value ?? null
+  )
+}
+
+function getHeadersFileBlockValue(path: string, name: string): string | null {
+  let currentPath = ''
+  for (const rawLine of headersFile.split('\n')) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith('#')) continue
+    if (!/^\s/.test(rawLine)) {
+      currentPath = line
+      continue
+    }
+    if (currentPath !== path) continue
+    const colonIndex = line.indexOf(':')
+    if (colonIndex === -1) continue
+    if (line.slice(0, colonIndex).trim().toLowerCase() === name.toLowerCase()) {
+      return line.slice(colonIndex + 1).trim()
+    }
+  }
+  return null
+}
+
 describe('cabeceras de seguridad', () => {
   it.each(COMMON_HEADERS)('%s coincide en public/_headers y vercel.json', (name) => {
     const fromFile = getHeadersFileValue(name)
@@ -52,5 +79,37 @@ describe('cabeceras de seguridad', () => {
     expect(csp).toContain("object-src 'none'")
     expect(csp).toContain("base-uri 'self'")
     expect(csp).toContain("script-src 'self'")
+  })
+
+  it('permite el script inline del tema mediante su hash y no lo carga como archivo externo', async () => {
+    const match = indexHtml.match(/<script data-theme-init>([\s\S]*?)<\/script>/)
+    expect(match?.[1]).toBeTruthy()
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(match?.[1] ?? ''),
+    )
+    const hash = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    const expectedHash = `'sha256-${hash}'`
+
+    expect(getHeadersFileValue('Content-Security-Policy')).toContain(expectedHash)
+    expect(getVercelValue('Content-Security-Policy')).toContain(expectedHash)
+    expect(indexHtml).not.toContain('/theme-init.js')
+  })
+
+  it('mantiene sincronizadas las cabeceras de caché de assets y cartas', () => {
+    const cases = [
+      ['/assets/(.*)', '/assets/*'],
+      ['/cartas/webp/(.*)', '/cartas/webp/*'],
+    ] as const
+
+    for (const [vercelSource, headersPath] of cases) {
+      const vercelValue = getVercelValueForSource(vercelSource, 'Cache-Control')
+      expect(vercelValue).not.toBeNull()
+      expect(getHeadersFileBlockValue(headersPath, 'Cache-Control')).toBe(vercelValue)
+    }
+
+    expect(getVercelValueForSource('/cartas/webp/(.*)', 'Cache-Control')).toBe(
+      'public, max-age=31536000, immutable',
+    )
   })
 })

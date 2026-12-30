@@ -4,10 +4,11 @@
 Generador de las cartas de EstimaMus.
 
 Genera las 46 imágenes finales (45 cartas de los cuatro mazos + dorso común)
-directamente como WebP 480x720 en `public/cartas/webp/`, que es lo que consume
-la aplicación. Cada carta se renderiza a 900x1350 en memoria, se le aplica el
-efecto de papel envejecido y se reduce antes de guardarla: no deja PNG,
-temporales ni hojas de contacto.
+directamente como WebP en `public/cartas/webp/`: la versión base de 480x720 y
+variantes de 384x576 (`-384.webp`) y 256x384 (`-256.webp`) para `srcset`. Cada
+carta se renderiza a 900x1350 en memoria, se le aplica el efecto de papel
+envejecido y se reduce antes de guardarla: no deja PNG, temporales ni hojas de
+contacto.
 
 Incluye las 45 cartas de los cuatro mazos y el dorso común, todas con un único
 índice en la esquina superior izquierda (emblema del palo + valor ampliado):
@@ -1707,11 +1708,19 @@ def envejecer(img: Image.Image, seed: int) -> Image.Image:
     return Image.fromarray(out, "RGBA")
 
 
+TAMANOS_VARIANTES = ((384, 576), (256, 384))
+
+
 def guardar_webp(nombre: str, img: Image.Image) -> Path:
-    """Reduce la carta a 480x720 y la guarda como WebP final en public/cartas/webp."""
+    """Reduce la carta a 480x720 y guarda sus variantes responsivas en public/cartas/webp."""
     DIR_WEBP.mkdir(parents=True, exist_ok=True)
+    rgba = img.convert("RGBA")
     salida = DIR_WEBP / f"{nombre}.webp"
-    img.convert("RGBA").resize((480, 720), Image.LANCZOS).save(salida, "WEBP", quality=80, method=4)
+    rgba.resize((480, 720), Image.LANCZOS).save(salida, "WEBP", quality=80, method=4)
+    for ancho, alto in TAMANOS_VARIANTES:
+        rgba.resize((ancho, alto), Image.LANCZOS).save(
+            DIR_WEBP / f"{nombre}-{ancho}.webp", "WEBP", quality=75, method=4
+        )
     return salida
 
 
@@ -1897,7 +1906,10 @@ def main() -> int:
             total += 1
 
     dorso = generar_dorso()
-    print(f"Generadas {total} cartas + {dorso.name} en {DIR_WEBP}")
+    print(
+        f"Generadas {total} cartas + {dorso.name} en {DIR_WEBP} "
+        f"({len(TAMANOS_VARIANTES) + 1} tamaños por carta)"
+    )
     return 0
 
 

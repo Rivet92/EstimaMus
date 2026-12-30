@@ -17,8 +17,15 @@ const COIN_WIDTH_CLASS: Record<NonNullable<BrandProps['size']>, string> = {
   lg: 'w-8',
 }
 
-const COIN_IMAGE_PATH = '/brand-coin.webp'
-const COIN_IMAGE_SIZE = 512
+const COIN_SIZES: Record<NonNullable<BrandProps['size']>, string> = {
+  sm: '20px',
+  md: '24px',
+  lg: '32px',
+}
+
+const COIN_IMAGE_PATH = '/brand-coin-128.webp'
+const COIN_IMAGE_SRC_SET = '/brand-coin-64.webp 64w, /brand-coin-128.webp 128w'
+const COIN_IMAGE_SIZE = 128
 
 /** Marca de EstimaMus: la moneda de oros del favicon y el nombre en tipografía de display. */
 export function Brand({ size = 'md', className }: BrandProps) {
@@ -26,6 +33,8 @@ export function Brand({ size = 'md', className }: BrandProps) {
     <span className={cn('inline-flex items-center gap-2', className)}>
       <img
         src={COIN_IMAGE_PATH}
+        srcSet={COIN_IMAGE_SRC_SET}
+        sizes={COIN_SIZES[size]}
         alt=""
         aria-hidden="true"
         width={COIN_IMAGE_SIZE}

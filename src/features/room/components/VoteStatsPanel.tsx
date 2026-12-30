@@ -70,6 +70,7 @@ function SuggestionCard({
             value={card.value}
             loading="lazy"
             decoding="async"
+            sizes="56px"
             className="aspect-[2/3] w-14 shrink-0 object-cover shadow-md"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1">

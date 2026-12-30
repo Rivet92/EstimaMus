@@ -10,7 +10,7 @@ import { AppearanceProvider } from '@/features/appearance/AppearanceProvider'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { reportError } from '@/lib/errorReporting'
 import { queryClient } from '@/lib/queryClient'
-import { registerServiceWorker } from '@/pwa'
+import { scheduleServiceWorkerRegistration } from '@/pwa'
 import '@/index.css'
 
 window.addEventListener('error', (event) => {
@@ -46,4 +46,4 @@ createRoot(rootElement).render(
   </StrictMode>,
 )
 
-registerServiceWorker()
+scheduleServiceWorkerRegistration()

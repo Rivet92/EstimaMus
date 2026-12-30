@@ -74,9 +74,9 @@ Los secretos OAuth del Supabase local no van en `.env.local`: van en `supabase/.
 | `npm run test:coverage` | Vitest + cobertura V8 con umbrales por glob; lo usa el CI. |
 | `npm run test:db` | Tests pgTAP contra Supabase local (`supabase test db`). |
 | `npm run test:e2e` | Playwright (smoke de dos usuarios + accesibilidad axe); requiere `dist/` construido y Supabase local. |
-| `npm run generate:icons` | Regenera los iconos PWA en `public/icons/` y la moneda de marca `public/brand-coin.webp` (512×512, WebP) con `sharp`. |
+| `npm run generate:icons` | Regenera los iconos PWA en `public/icons/` y las monedas de marca `public/brand-coin-64.webp` y `public/brand-coin-128.webp` con `sharp`. |
 | `npm run generate:og` | Regenera `public/og-image.png` recreando el hero de la portada con Playwright/Chromium. |
-| `npm run generate:cards` | Regenera las 46 cartas WebP con `scripts/cartas/generar_cartas.py` (requiere Python + `rsvg-convert`). |
+| `npm run generate:cards` | Regenera las 46 cartas WebP base y sus variantes responsivas con `scripts/cartas/generar_cartas.py` (requiere Python + `rsvg-convert`). |
 | `npm run docs:screenshots` | Regenera las capturas de `docs/capturas/` con Playwright y `sharp` (requiere Supabase local y build previo). |
 
 ### Parar y limpiar Supabase local
@@ -192,6 +192,19 @@ npm run test:e2e
 - `VITE_SITE_URL` activa canonical, `og:url`, `og:image`, JSON-LD y `sitemap.xml`; sin ella el build funciona pero omite esas URLs absolutas y el sitemap.
 - Iconos e imagen OG se generan con `npm run generate:icons` (requiere `sharp`) y `npm run generate:og` (requiere Chromium de Playwright, `npx playwright install chromium`); se versionan en `public/`.
 - La landing no tiene prerender estático (decisión documentada en README §15): el HTML incluye metas sociales y JSON-LD, y Google renderiza la SPA.
+
+### Tema y CSP
+
+- El tema claro/oscuro se aplica antes del primer render con un script inline en `index.html` bajo `<script data-theme-init>`; ya no existe `public/theme-init.js`. Va dentro de `index.html`, que sí está en el precache de la PWA.
+- Mantén sincronizados `THEME_STORAGE_KEY`, `LIGHT_THEME_COLOR` y `DARK_THEME_COLOR` del script inline con `src/features/appearance/appearance.ts`.
+- La CSP autoriza ese script con un hash SHA-256 en `script-src`; el mismo hash debe figurar en `vercel.json` y `public/_headers`.
+- Si cambias el contenido del script inline (aunque sea un espacio o un comentario), recalcula el hash y actualiza ambos archivos:
+
+  ```bash
+  node scripts/theme-hash.mjs
+  ```
+
+- Verifica con `npx vitest run src/config/securityHeaders.test.ts` (o `npm run verify`). El test extrae el script de `index.html`, calcula su SHA-256 y comprueba que coincide con la CSP de los dos archivos y que no se referencia `/theme-init.js`.
 
 ## Atajos de verificación
 

@@ -80,6 +80,7 @@ export function RoomCard({ room }: RoomCardProps) {
               value={deck.previewCard}
               loading="lazy"
               decoding="async"
+              sizes="40px"
               forceIllustrated
               className="h-auto w-10 -rotate-6 object-cover shadow-md"
             />

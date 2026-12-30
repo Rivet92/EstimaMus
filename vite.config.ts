@@ -73,7 +73,7 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon.ico', 'favicon.png', 'theme-init.js', 'og-image.png'],
+      includeAssets: ['favicon.ico', 'favicon.png'],
       manifest: {
         name: 'EstimaMus',
         short_name: 'EstimaMus',
@@ -99,7 +99,7 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'],
-        globIgnores: ['cartas/webp/**'],
+        globIgnores: ['cartas/webp/**', 'og-image.png'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [

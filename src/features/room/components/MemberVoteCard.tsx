@@ -100,6 +100,7 @@ function RevealedVoteContent({
       value={vote}
       loading="lazy"
       decoding="async"
+      sizes="(min-width: 640px) 96px, 80px"
       className="card-reveal aspect-[2/3] w-20 object-cover shadow-md sm:w-24"
     />
   )

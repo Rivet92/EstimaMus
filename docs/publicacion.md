@@ -152,7 +152,7 @@ En **Authentication → Providers** activa **Google** y **GitHub** y pega las cr
 5. El repositorio ya incluye `vercel.json`, que aporta:
    - Rewrite SPA de todas las rutas a `/index.html` (necesario para `/sala/:code`, `/auth/callback` y páginas legales).
    - Cabeceras de seguridad (CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
-   - Caché inmutable para `/assets/*` y caché con revalidación para `/cartas/webp/*`.
+   - Caché inmutable de un año para `/assets/*` y para `/cartas/webp/*`.
 
 6. Opcional: añade tu dominio en **Vercel → Settings → Domains** y configura el DNS que indique Vercel (HTTPS es automático).
 

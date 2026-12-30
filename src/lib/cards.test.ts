@@ -5,6 +5,7 @@ import {
   CARD_BACK_PATH,
   CARD_IMAGE_HEIGHT,
   CARD_IMAGE_WIDTH,
+  CARD_IMAGE_WIDTHS,
   CARD_VALUES,
   DEFAULT_SUIT,
   FIGURE_BY_VALUE,
@@ -16,6 +17,8 @@ import {
   getCardAlt,
   getCardFileName,
   getCardPath,
+  getCardSrcSet,
+  getCardVariantPath,
   getDeckCardAlt,
   getDeckCardFileName,
   getDeckCardPath,
@@ -103,6 +106,19 @@ describe('cards', () => {
     expect(getCardPath('oros', '13')).toBe('/cartas/webp/oros_013.webp')
     expect(getCardPath('copas', '?')).toBe('/cartas/webp/copas_interrogante.webp')
     expect(getCardPath('bastos', 'coffee')).toBe('/cartas/webp/bastos_pausa_cafe.webp')
+  })
+
+  it('genera rutas y srcset de las variantes responsivas de las cartas', () => {
+    expect(CARD_IMAGE_WIDTHS).toEqual([256, 384, 480])
+    expect(getCardVariantPath('oros', '13', 256)).toBe('/cartas/webp/oros_013-256.webp')
+    expect(getCardVariantPath('oros', '13', 384)).toBe('/cartas/webp/oros_013-384.webp')
+    expect(getCardVariantPath('oros', '13', 480)).toBe('/cartas/webp/oros_013.webp')
+    expect(getCardVariantPath('bastos', 'coffee', 256)).toBe(
+      '/cartas/webp/bastos_pausa_cafe-256.webp',
+    )
+    expect(getCardSrcSet('oros', '13')).toBe(
+      '/cartas/webp/oros_013-256.webp 256w, /cartas/webp/oros_013-384.webp 384w, /cartas/webp/oros_013.webp 480w',
+    )
   })
 
   it('genera textos alternativos accesibles', () => {

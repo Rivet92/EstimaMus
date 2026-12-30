@@ -178,6 +178,25 @@ export function getCardAlt(suit: Suit, value: string): string {
 
 export const CARD_IMAGE_WIDTH = 480
 export const CARD_IMAGE_HEIGHT = 720
+export const CARD_IMAGE_WIDTHS = [256, 384, 480] as const
+export type CardImageWidth = (typeof CARD_IMAGE_WIDTHS)[number]
+
+/** Ruta de una variante responsiva concreta de la carta. */
+export function getCardVariantPath(suit: Suit, value: string, width: CardImageWidth): string {
+  const fileName = getCardFileName(suit, value)
+  if (width === CARD_IMAGE_WIDTH) {
+    return `${CARD_ASSET_BASE_PATH}/${fileName}`
+  }
+  const stem = fileName.slice(0, -'.webp'.length)
+  return `${CARD_ASSET_BASE_PATH}/${stem}-${width}.webp`
+}
+
+/** `srcset` con las variantes de 256, 384 y 480 px de ancho. */
+export function getCardSrcSet(suit: Suit, value: string): string {
+  return CARD_IMAGE_WIDTHS.map(
+    (width) => `${getCardVariantPath(suit, value, width)} ${width}w`,
+  ).join(', ')
+}
 
 export const CARD_BACK_FILE_NAME = 'dorso_comun.webp'
 export const CARD_BACK_PATH = `${CARD_ASSET_BASE_PATH}/${CARD_BACK_FILE_NAME}`

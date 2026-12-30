@@ -22,11 +22,16 @@ for (const { file, size } of sizes) {
   console.log(`Generado ${outDir}/${file} (${size}x${size})`)
 }
 
-// Moneda de la marca para la cabecera (Brand): se muestra a 20-32px CSS,
-// por lo que se parte de un WebP de 512x512 para pantallas de alta densidad.
-const coinSize = 512
-await sharp(source)
-  .resize(coinSize, coinSize, { fit: 'contain', kernel: 'lanczos3' })
-  .webp({ quality: 90 })
-  .toFile('public/brand-coin.webp')
-console.log(`Generado public/brand-coin.webp (${coinSize}x${coinSize})`)
+// Moneda de la marca para la cabecera (Brand): se muestra a 20-32px CSS, así
+// que basta con variantes de 64 y 128 px para pantallas de hasta 4x.
+const coinSizes = [
+  { file: 'brand-coin-64.webp', size: 64 },
+  { file: 'brand-coin-128.webp', size: 128 },
+]
+for (const { file, size } of coinSizes) {
+  await sharp(source)
+    .resize(size, size, { fit: 'contain', kernel: 'lanczos3' })
+    .webp({ quality: 85, method: 4 })
+    .toFile(`public/${file}`)
+  console.log(`Generado public/${file} (${size}x${size})`)
+}

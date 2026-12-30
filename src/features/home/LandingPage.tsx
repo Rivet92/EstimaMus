@@ -153,6 +153,7 @@ export function LandingPage() {
                       forceIllustrated
                       loading="eager"
                       decoding="async"
+                      sizes="(min-width: 1024px) 124px, (min-width: 640px) 112px, 76px"
                       style={style}
                       className="landing-fan-card h-auto shadow-[0_18px_28px_-16px_rgb(0_0_0/0.7)]"
                     />

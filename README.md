@@ -4,7 +4,7 @@
 
 **EstimaMus** es un planning poker en español con **cuatro mazos de estimación** (uno por sala): **Fibonacci clásica**, **Fibonacci modificada**, **Potencias de dos** y **Tallas de camiseta**. Permite iniciar sesión con Google o GitHub, crear salas eligiendo mazo, invitar al equipo con un enlace, añadir **elementos**, votar a cartas ocultas, revelar las manos, consultar estadísticas y una sugerencia, aceptar una estimación final y conservar el historial de estimaciones en la sala.
 
-La fuente de arte del proyecto es `scripts/cartas/generar_cartas.py`: genera las **45 cartas** de los cuatro mazos completos y el dorso común directamente como **46 WebP de 480×720** en `public/cartas/webp/` (45 cartas + `dorso_comun.webp`).
+La fuente de arte del proyecto es `scripts/cartas/generar_cartas.py`: genera las **45 cartas** de los cuatro mazos completos y el dorso común directamente como **46 WebP base de 480×720** y variantes responsivas de 384×576 (`-384.webp`) y 256×384 (`-256.webp`) en `public/cartas/webp/` (138 archivos en total).
 
 Para publicar en producción sin Docker (Vercel + Supabase Cloud), consulta la guía [docs/publicacion.md](docs/publicacion.md).
 
@@ -36,7 +36,7 @@ Las capturas se regeneran con `npm run docs:screenshots` (requiere Supabase loca
 - **Cliente**: `@supabase/supabase-js` v2.
 - **Utilidades y pruebas**: Vitest para lógica pura, pgTAP para RLS/RPC con Supabase local, GitHub Actions CI, ESLint plano, Supabase CLI como dependencia de desarrollo.
 - **Tipografía**: Plus Jakarta Sans Variable vía Fontsource para toda la interfaz, solo subconjunto `latin`.
-- **Apariencia**: tema claro/oscuro/sistema y cartas ilustradas/simplificadas con `localStorage` (`estimamus.theme`, `estimamus.cardStyle`); `public/theme-init.js` aplica el tema antes del primer render para evitar parpadeos.
+- **Apariencia**: tema claro/oscuro/sistema y cartas ilustradas/simplificadas con `localStorage` (`estimamus.theme`, `estimamus.cardStyle`); un script inline en `index.html` (autorizado por hash en la CSP) aplica el tema antes del primer render para evitar parpadeos.
 
 ---
 
@@ -56,11 +56,11 @@ La aplicación es una **SPA** que habla directamente con Supabase usando la clav
 │   └── *.mjs                      # Iconos, OG, SEO, tipos, setup local y capturas
 ├── public/
 │   ├── _headers                   # Cabeceras y caché para Netlify y compatibles
-│   ├── theme-init.js              # Aplica el tema guardado antes del primer render (CSP: script-src 'self')
 │   ├── favicon.png                # Favicon PNG 128×128 con la moneda de oros
-│   ├── brand-coin.webp            # Moneda de oros 512×512 (WebP) para la marca en cabeceras
+│   ├── brand-coin-64.webp         # Moneda de oros 64×64 (WebP) para la marca en cabeceras
+│   ├── brand-coin-128.webp        # Moneda de oros 128×128 (WebP) para pantallas de alta densidad
 │   ├── favicon.ico                # Favicon ICO multirresolución (16, 32, 48 y 64 px)
-│   └── cartas/webp/               # 46 WebP 480×720 versionados (45 cartas + dorso)
+│   └── cartas/webp/               # 138 WebP versionados: 46 base 480×720 + variantes 384 y 256
 ├── supabase/
 │   ├── config.example.toml        # Plantilla versionada sin credenciales (OAuth desactivado por defecto)
 │   ├── config.toml                # Configuración local (ignorada por git; copiar de la plantilla)
@@ -442,9 +442,9 @@ En **producción** no se usa `supabase/config.toml` ni `supabase/.env.local`: lo
 | `npm run test:db` | Ejecuta las pruebas pgTAP contra Supabase local (`supabase test db`); requiere el stack local iniciado. |
 | `npm run db:verify` | `db:reset` + `db:test` + `db:types -- --check`. |
 | `npm run verify` | `lint` + `typecheck` + `test:coverage` + `build`. |
-| `npm run generate:icons` / `npm run generate:og` | Regeneran los iconos de la PWA en `public/icons/` (con `sharp`) y la imagen Open Graph `public/og-image.png` recreando el hero de la portada (con Playwright/Chromium); ya versionados, solo si cambia la marca o la portada. |
+| `npm run generate:icons` / `npm run generate:og` | Regeneran los iconos de la PWA en `public/icons/` y la moneda de marca (`brand-coin-64.webp`/`brand-coin-128.webp`) con `sharp`, y la imagen Open Graph `public/og-image.png` recreando el hero de la portada (con Playwright/Chromium); ya versionados, solo si cambia la marca o la portada. |
 | `npm run postbuild` | Lo ejecuta `npm run build`: genera `dist/robots.txt` y, si `VITE_SITE_URL` está definida, `dist/sitemap.xml`. |
-| `npm run generate:cards` | Regenera las 46 cartas WebP con `scripts/cartas/generar_cartas.py` (requiere Python, `scripts/cartas/requirements.txt` y `rsvg-convert`). |
+| `npm run generate:cards` | Regenera las 46 cartas WebP base y sus variantes responsivas con `scripts/cartas/generar_cartas.py` (requiere Python, `scripts/cartas/requirements.txt` y `rsvg-convert`). |
 | `npm run docs:screenshots` | Regenera las capturas de `docs/capturas/` con Playwright y `sharp` (requiere Supabase local y `npm run build` previo). |
 | `npm run test:e2e` | Ejecuta el smoke E2E con Playwright (`playwright test`). Requiere Supabase local arrancado y un `npm run build` previo con `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` apuntando a local; el test crea usuarios de prueba, inyecta su sesión y recorre crear sala → invitar → votar → revelar → aceptar con dos contextos. |
 
@@ -460,10 +460,10 @@ En **producción** no se usa `supabase/config.toml` ni `supabase/.env.local`: lo
   - Las 8 cartas especiales (`?` y pausa para el café) de los cuatro palos.
   - El dorso común `dorso_comun.webp`, verde, simétrico (180°), sin palo ni texto.
 - Todas las cartas tienen un **único índice arriba a la izquierda** (emblema del palo + valor ampliado), sin índice inferior derecho ni invertido. Las tallas de Bastos son **figuras de corte** (`XS` Sota, `S` Caballo, `M` Reina, `L` Rey, `XL` Emperador, `XXL` Emperatriz, `XXXL` Gran Monarca), no camisetas.
-- Se regenera con `npm run generate:cards` (o `python3 scripts/cartas/generar_cartas.py`; requiere Python 3 con las versiones de `scripts/cartas/requirements.txt`: `pip install -r scripts/cartas/requirements.txt`, y `rsvg-convert` de librsvg, paquete `librsvg2-bin` en Debian/Ubuntu). Renderiza cada carta a 900×1350 en memoria, aplica el efecto de papel envejecido y escribe directamente los 46 WebP finales (45 cartas + `dorso_comun.webp`) en `public/cartas/webp/`; no deja PNG, temporales ni hojas de contacto.
-- `public/cartas/webp/` es la única salida del generador: contiene los 46 WebP en RGBA con alfa (~1,42 MB en total). Cualquier cambio en las cartas se hace editando `generar_cartas.py` y volviendo a ejecutarlo.
-- Nombres de archivo: numéricas `<palo>_<valor con 3 dígitos>.webp` (`copas_020.webp`, `espadas_256.webp`); tallas `<palo>_<clave minúscula>.webp` (`bastos_xs.webp`…`bastos_xxxl.webp`); especiales `<palo>_interrogante.webp` y `<palo>_pausa_cafe.webp`; dorso `dorso_comun.webp`.
-- Pesos medidos (todas las cartas del mazo + dorso), muy por debajo del presupuesto de ~1,5 MB por mano:
+- Se regenera con `npm run generate:cards` (o `python3 scripts/cartas/generar_cartas.py`; requiere Python 3 con las versiones de `scripts/cartas/requirements.txt`: `pip install -r scripts/cartas/requirements.txt`, y `rsvg-convert` de librsvg, paquete `librsvg2-bin` en Debian/Ubuntu). Renderiza cada carta a 900×1350 en memoria, aplica el efecto de papel envejecido y escribe directamente los 46 WebP base de 480×720 y sus variantes de 384×576 y 256×384 en `public/cartas/webp/`; no deja PNG, temporales ni hojas de contacto.
+- `public/cartas/webp/` es la única salida del generador: contiene los 138 WebP en RGBA con alfa (46 archivos base + 92 variantes responsivas usadas por `srcset`). Cualquier cambio en las cartas se hace editando `generar_cartas.py` y volviendo a ejecutarlo.
+- Nombres de archivo: numéricas `<palo>_<valor con 3 dígitos>.webp` (`copas_020.webp`, `espadas_256.webp`); tallas `<palo>_<clave minúscula>.webp` (`bastos_xs.webp`…`bastos_xxxl.webp`); especiales `<palo>_interrogante.webp` y `<palo>_pausa_cafe.webp`; dorso `dorso_comun.webp`. Las variantes añaden el sufijo de ancho antes de la extensión (`oros_013-384.webp`, `oros_013-256.webp`).
+- Pesos medidos de la versión base 480×720 (todas las cartas del mazo + dorso), muy por debajo del presupuesto de ~1,5 MB por mano:
 
   | Mazo | Cartas + dorso | Peso |
   |---|---|---|
@@ -511,16 +511,16 @@ En **producción** no se usa `supabase/config.toml` ni `supabase/.env.local`: lo
    }
 
    location /cartas/webp/ {
-     add_header Cache-Control "public, max-age=604800, stale-while-revalidate=86400";
+     add_header Cache-Control "public, max-age=31536000, immutable";
      try_files $uri =404;
    }
    ```
 
 3. **Cabeceras de seguridad y CSP**:
-   - `public/_headers` (Netlify y compatibles, se copia a `dist/_headers`) y `vercel.json` aplican `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` restrictiva, HSTS y una `Content-Security-Policy` que permite la SPA (`default-src 'self'`, `style-src 'self' 'unsafe-inline'` por los atributos `style` de Radix/Tailwind, `img-src 'self' data: https:` para avatares OAuth, `font-src 'self'`, `script-src 'self' https://static.cloudflareinsights.com` y `connect-src ... https://cloudflareinsights.com` para la analítica opcional de Cloudflare).
+   - `public/_headers` (Netlify y compatibles, se copia a `dist/_headers`) y `vercel.json` aplican `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` restrictiva, HSTS y una `Content-Security-Policy` que permite la SPA (`default-src 'self'`, `style-src 'self' 'unsafe-inline'` por los atributos `style` de Radix/Tailwind, `img-src 'self' data: https:` para avatares OAuth, `font-src 'self'`, `script-src 'self' 'sha256-…' https://static.cloudflareinsights.com` —el hash autoriza el script inline del tema— y `connect-src ... https://cloudflareinsights.com` para la analítica opcional de Cloudflare). Si cambias el script del tema, recalcula el hash con `node scripts/theme-hash.mjs` y actualízalo en ambos archivos (ver `docs/desarrollo.md`, «Tema y CSP»).
    - La CSP de ejemplo incluye en `connect-src` los orígenes locales de Supabase (`127.0.0.1`/`localhost`); en producción conviene restringirla al dominio real `https://<proyecto>.supabase.co` y `wss://<proyecto>.supabase.co`, y ajustar `img-src` si se quiere limitar los avatares a proveedores concretos.
    - `vercel.json` y `public/_headers` son específicos de cada proveedor: solo se aplica el del hosting elegido. Para Nginx, replica las cabeceras anteriores en el bloque `server`/`location` correspondiente.
-   - Los assets de Vite en `/assets/*` llevan hash y caché de un año (`immutable`); las cartas de `/cartas/webp/*` usan una semana con `stale-while-revalidate`.
+   - Los assets de Vite en `/assets/*` llevan hash y caché de un año (`immutable`); las cartas de `/cartas/webp/*` también usan caché de un año `immutable` (si alguna vez se regenera una carta con el mismo nombre, habrá que versionarla o renombrarla).
 
 4. Añade la URL de producción a:
    - Supabase Dashboard → Authentication → URL Configuration: Site URL `https://<tu-dominio>` y Redirect URL `https://<tu-dominio>/auth/callback`.
@@ -588,7 +588,7 @@ Con Supabase local (`npx supabase db reset`) y `npm run dev`:
 2. **Mano y cartas por mazo** (sin 404 en Network): Fibonacci clásica 14 cartas (`1…233`, `?`, `☕`); Fibonacci modificada 11 (`1…13, 20, 40, 100`, `?`, `☕`); Potencias de dos 11 (`1…8, 16, 32, 64, 128, 256`, `?`, `☕`); Tallas de camiseta 9 (`XS, S, M, L, XL, XXL, XXXL`, `?`, `☕`). En Bastos las tallas deben verse como figuras de corte con etiqueta `XS`…`XXXL` y sin índice inferior derecho.
 3. **Votar y revelar** con un valor característico de cada mazo (`13`, `20`, `256`, `XL`). Comprueba que la mano solo ofrece valores del mazo activo; al revelar, los tres mazos numéricos muestran panel numérico con la carta de sugerencia correcta y Tallas muestra el panel ordinal con distribución por talla, moda, mediana (`S` + `M` debe mostrar mediana `S–M`), mínimo, máximo, especiales, consenso y sugerencia con la carta real.
 4. **Aceptar estimación e historial** en un mazo numérico y en Tallas. Comprueba el toast con la etiqueta visible (`Estimación guardada: M.` / `20.`), que «Estimados» muestra la nota final con el valor formateado y que persiste al recargar.
-5. **Assets generados**: comprueba que `/cartas/webp/<archivo>` responde 200 para los 46 WebP (45 cartas + dorso; por ejemplo `oros_013.webp`, `copas_020.webp`, `espadas_256.webp`, `bastos_xxxl.webp`, `bastos_interrogante.webp`, `dorso_comun.webp`) y que no hay errores en consola.
+5. **Assets generados**: comprueba que `/cartas/webp/<archivo>` responde 200 para los 46 WebP base (45 cartas + dorso; por ejemplo `oros_013.webp`, `copas_020.webp`, `espadas_256.webp`, `bastos_xxxl.webp`, `bastos_interrogante.webp`, `dorso_comun.webp`), sus variantes `-384.webp`/`-256.webp`, las monedas `brand-coin-64.webp`/`brand-coin-128.webp` y que no hay errores en consola.
 
 ---
 
@@ -661,7 +661,7 @@ Las páginas `/aviso-legal`, `/privacidad`, `/cookies` y `/terminos` se generan 
 ## 15. SEO y PWA
 
 - **SEO**: `index.html` incluye descripción, Open Graph y Twitter Cards básicas. El prerender estático se evaluó y se descartó: la app depende de APIs de navegador en sus providers y del precache de Workbox generado en el build; las metas sociales, canonical y JSON-LD están en el HTML y Google renderiza la SPA. Si `VITE_SITE_URL` es una URL `http(s)` válida, el build inyecta además `canonical`, `og:url`, `og:image` (`/og-image.png`, 1200×630), `twitter:image` y JSON-LD (`WebSite` + `SoftwareApplication`). El postbuild genera `dist/robots.txt` (bloquea `/sala/`, `/auth/` y `/login`) y `dist/sitemap.xml` (solo portada y páginas legales). Las rutas privadas y el login aplican `noindex` en cliente con `usePageMeta`; las páginas legales usan el mismo helper. La landing y las páginas legales son SPA renderizadas en cliente (no hay prerender estático): los rastreadores que ejecutan JS ven el contenido y los que no, solo las metas estáticas de `index.html`.
-- **PWA**: `vite-plugin-pwa` genera `manifest.webmanifest` y un service worker Workbox (`sw.js`). El manifest declara `display: standalone`, iconos en `public/icons/` (192, 512, maskable 512 y apple-touch-icon 180), `handle_links: 'preferred'` y colores de la paleta. Se precachea el app shell (HTML, JS/CSS con hash, fuente, iconos, `theme-init.js`) y **no** las 46 cartas WebP, que se cachean en runtime con `CacheFirst` (máximo 60 entradas, 30 días). No se cachean llamadas a Supabase (API, RPC, Auth, Realtime). Las actualizaciones usan `registerType: 'prompt'`: `src/pwa.ts` muestra un toast con «Recargar» en vez de recargar a mitad de una votación. `OfflineBanner` avisa cuando el navegador pierde conexión; la app sigue necesitando servidor para votar.
+- **PWA**: `vite-plugin-pwa` genera `manifest.webmanifest` y un service worker Workbox (`sw.js`). El manifest declara `display: standalone`, iconos en `public/icons/` (192, 512, maskable 512 y apple-touch-icon 180), `handle_links: 'preferred'` y colores de la paleta. Se precachea el app shell (HTML, JS/CSS con hash, fuente, iconos) y **no** las cartas WebP ni `og-image.png`, que quedan fuera del precache; las cartas se cachean en runtime con `CacheFirst` (máximo 60 entradas, 30 días). El registro del service worker se pospone a `load` + `requestIdleCallback` (`scheduleServiceWorkerRegistration` en `src/pwa.ts`) para no competir con el LCP. No se cachean llamadas a Supabase (API, RPC, Auth, Realtime). Las actualizaciones usan `registerType: 'prompt'`: `src/pwa.ts` muestra un toast con «Recargar» en vez de recargar a mitad de una votación. `OfflineBanner` avisa cuando el navegador pierde conexión; la app sigue necesitando servidor para votar.
 - **Compartir invitación**: `shareInviteLink` (`src/lib/invite.ts`) usa `navigator.share` si está disponible y cae al portapapeles; el diálogo nativo cancelado no copia nada.
 - **Enlaces con la PWA instalada**: en Android/Chrome un enlace `/sala/<CÓDIGO>` dentro del scope puede abrir la PWA instalada (y comparte sesión con Chrome). En iOS la app instalada no captura enlaces externos: el enlace se abre en Safari, que además tiene un almacén de sesión separado del de la app instalada. El flujo por enlace funciona siempre en navegador. No hay botón de instalación invasivo ni notificaciones push; no se ha verificado en dispositivos reales dentro de este repositorio.
 - **CSP**: se añadieron `worker-src 'self'` y `manifest-src 'self'` en `public/_headers` y `vercel.json`; el test de cabeceras garantiza que ambos sigan sincronizados.

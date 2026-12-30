@@ -104,6 +104,7 @@ function DeckOption({ deckId, selected, disabled }: DeckOptionProps) {
           value={deck.previewCard}
           loading="lazy"
           decoding="async"
+          sizes="36px"
           className="mt-auto aspect-[2/3] h-auto w-9 self-start -rotate-3 shadow-sm"
         />
       </label>

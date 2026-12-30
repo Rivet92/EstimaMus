@@ -18,8 +18,9 @@ EstimaMus: planning poker en español. SPA (Vite 8 + React 19 + TS estricto + Re
 - Realtime de sala: un único canal privado `room:<roomId>` en `useRoomRealtime.ts` con Broadcast (`room_event`, `vote_cast`) y Presence. No se usa `postgres_changes`.
 - Errores de negocio: SQL lanza `errcode = 'P0001'` con un token; se traduce en `src/lib/rpcErrors.ts` (`translateRpcError`) y nunca se muestra el mensaje crudo. `rpcErrors.test.ts` exige la lista completa de tokens: al añadir uno, actualiza ambos.
 - UI y textos en **español**. Errores no controlados con `reportError` (`src/lib/errorReporting.ts`), sin datos personales en el contexto.
-- `src/lib/decks.ts` es la fuente de verdad de los 4 mazos; `scripts/cartas/generar_cartas.py` genera las 46 WebP de `public/cartas/webp/` (versionadas).
+- `src/lib/decks.ts` es la fuente de verdad de los 4 mazos; `scripts/cartas/generar_cartas.py` genera las 46 WebP base y sus variantes responsivas (138 archivos) en `public/cartas/webp/` (versionadas).
 - Cabeceras de seguridad/CSP deben coincidir en `vercel.json` y `public/_headers`; `securityHeaders.test.ts` lo verifica y exige una CSP sin orígenes locales.
+- El script de tema es inline en `index.html` (`<script data-theme-init>`); mantén su lógica y claves sincronizadas con `src/features/appearance/appearance.ts`. Si cambias su contenido, recalcula el hash con `node scripts/theme-hash.mjs` y actualízalo en `vercel.json` y `public/_headers`.
 
 ## Base de datos y tipos
 
